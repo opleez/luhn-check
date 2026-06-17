@@ -1,0 +1,9 @@
+[package]
+name = "luhn-check"
+version = "0.1.0"
+edition = "2021"
+authors = ["Hendrik Vermeer"]
+description = "Luhn check digit validator and generator"
+license = "MIT"
+
+[dependencies]

@@ -89,3 +89,51 @@ pub fn append_check_digit(payload: &str) -> Result<String, LuhnError> {
     let check = check_digit(payload)?;
     Ok(format!("{payload}{check}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn known_check_digit() {
+        assert_eq!(check_digit("7992739871").unwrap(), 3);
+    }
+
+    #[test]
+    fn known_valid_number() {
+        assert!(validate("79927398713").unwrap());
+    }
+
+    #[test]
+    fn known_invalid_number() {
+        assert!(!validate("79927398710").unwrap());
+    }
+
+    #[test]
+    fn append_builds_valid_number() {
+        let full = append_check_digit("7992739871").unwrap();
+        assert_eq!(full, "79927398713");
+        assert!(validate(&full).unwrap());
+    }
+
+    #[test]
+    fn single_zero_has_zero_check_digit() {
+        assert_eq!(check_digit("0").unwrap(), 0);
+    }
+
+    #[test]
+    fn rejects_empty_input() {
+        assert_eq!(check_digit(""), Err(LuhnError::Empty));
+    }
+
+    #[test]
+    fn rejects_letters() {
+        assert_eq!(check_digit("12a"), Err(LuhnError::NonDigit('a')));
+    }
+
+    #[test]
+    fn short_valid_sequence() {
+        assert!(validate("18").unwrap());
+        assert!(!validate("17").unwrap());
+    }
+}
